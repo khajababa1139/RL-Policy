@@ -1,0 +1,111 @@
+{
+ "hover": {
+  "rms_before_push_cm": 0.04643648419339205,
+  "peak_after_push_cm": 7.705226156669107,
+  "rms_last_3s_cm": 0.16076801173329944,
+  "terminated": false
+ },
+ "share": {
+  "0.3": {
+   "measured": 0.3019287497068564,
+   "thrust": [
+    0.555,
+    0.671
+   ],
+   "height": [
+    1.239,
+    1.33
+   ]
+  },
+  "0.5": {
+   "measured": 0.5000000000000052,
+   "thrust": [
+    0.614,
+    0.614
+   ],
+   "height": [
+    1.294,
+    1.294
+   ]
+  },
+  "0.7": {
+   "measured": 0.6980712502931633,
+   "thrust": [
+    0.671,
+    0.555
+   ],
+   "height": [
+    1.33,
+    1.239
+   ]
+  }
+ },
+ "figure_eight": {
+  "0.6": {
+   "rms_cm": 1.6804111959250265,
+   "max_cm": 3.8162634858710422,
+   "ended": null,
+   "sat_s": 0.0
+  },
+  "0.8": {
+   "rms_cm": 4.325295775458119,
+   "max_cm": 9.36154418705153,
+   "ended": null,
+   "sat_s": 0.0
+  },
+  "1.0": {
+   "rms_cm": 5.917569771437789,
+   "max_cm": 12.109409367337642,
+   "ended": null,
+   "sat_s": 0.5440000000000004
+  },
+  "1.2": {
+   "rms_cm": null,
+   "max_cm": null,
+   "ended": "landed",
+   "sat_s": 1.1920000000000008
+  }
+ },
+ "payload_sweep": {
+  "30g": {
+   "hover_min": 3.53840000000126,
+   "soc_end": 0.15584827111018643,
+   "crash": false,
+   "ended_by_thrust_limit": false,
+   "margin_pct_soc100": 41.88509777783199,
+   "voltage_soc100": 3.6948194455168295,
+   "margin_pct_soc50": 25.935718581851003,
+   "voltage_soc50": 3.2728987446871116
+  },
+  "40g": {
+   "hover_min": 2.8000000000003578,
+   "soc_end": 0.23264404299985908,
+   "crash": false,
+   "ended_by_thrust_limit": true,
+   "margin_pct_soc100": 34.17646835107131,
+   "voltage_soc100": 3.6179997721602164,
+   "margin_pct_soc50": 14.895388177821713,
+   "voltage_soc50": 3.181891118253769
+  },
+  "50g": {
+   "hover_min": 1.335066666666652,
+   "soc_end": 0.5940528117482348,
+   "crash": false,
+   "ended_by_thrust_limit": true,
+   "margin_pct_soc100": 25.283310415353544,
+   "voltage_soc100": 3.5313599722535765,
+   "margin_pct_soc50": 1.6193904031150963,
+   "voltage_soc50": 3.0777507593758036
+  },
+  "60g": {
+   "hover_min": 0.4366666666666334,
+   "soc_end": 0.8542473231680258,
+   "crash": false,
+   "ended_by_thrust_limit": true,
+   "margin_pct_soc100": 14.876235463619214,
+   "voltage_soc100": 3.4333310275509925,
+   "margin_pct_soc50": 5.302130162045659,
+   "voltage_soc50": 3.1055907697410188
+  }
+ }
+}

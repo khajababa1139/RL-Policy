@@ -1,0 +1,26 @@
+{
+ "wind_0.0": {
+  "flight_min": 3.2954666666676298,
+  "dist_m": 157.5456000000493,
+  "err_mean_cm": 3.617091289254884,
+  "err_max_cm": 9.453739097172702,
+  "soc_end": [
+   0.205,
+   0.205
+  ],
+  "crashes": 0,
+  "ended_by_thrust_limit": 4
+ },
+ "wind_4.0": {
+  "flight_min": 3.2696333333342644,
+  "dist_m": 156.3056000000467,
+  "err_mean_cm": 6.8292032505064295,
+  "err_max_cm": 17.792518916772355,
+  "soc_end": [
+   0.205,
+   0.206
+  ],
+  "crashes": 0,
+  "ended_by_thrust_limit": 4
+ }
+}

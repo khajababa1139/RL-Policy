@@ -1,0 +1,82 @@
+managers: ['Equal share', 'Balance state of charge', 'Balance loaded voltage', 'Voltage + path-speed rule'] | tuned rule parameters: {'eq': {'v0': 0.7}, 'soc': {'K': 0.5, 'v0': 0.7}, 'volt': {'K': 1.0, 'v0': 0.7}, 'volt_curv': {'K': 1.0, 'v_hi': 1.1, 'a_lat': 2.0, 'lo': 1.0, 'knee': 0.4}, '_info': {'grid': 'coarse', 'flights_per_candidate': 64, 'seed': 11}}
+Equal share                      matched   wind 0.0:  145.7 m    209 s  err 2.5 cm  crash 0.00
+Equal share                      matched   wind 4.0:  142.9 m    205 s  err 6.4 cm  crash 0.00
+Equal share                      soc       wind 0.0:   90.8 m    130 s  err 2.5 cm  crash 0.00
+Equal share                      soc       wind 4.0:   88.4 m    127 s  err 6.4 cm  crash 0.00
+Equal share                      aged      wind 0.0:   68.3 m     98 s  err 2.5 cm  crash 0.00
+Equal share                      aged      wind 4.0:   60.6 m     87 s  err 6.4 cm  crash 0.00
+Equal share                      aged_soc  wind 0.0:   68.3 m     98 s  err 2.5 cm  crash 0.00
+Equal share                      aged_soc  wind 4.0:   60.6 m     87 s  err 6.4 cm  crash 0.00
+Balance state of charge          matched   wind 0.0:  145.7 m    209 s  err 2.5 cm  crash 0.00
+Balance state of charge          matched   wind 4.0:  143.0 m    205 s  err 6.4 cm  crash 0.00
+Balance state of charge          soc       wind 0.0:  106.7 m    153 s  err 2.5 cm  crash 0.00
+Balance state of charge          soc       wind 4.0:  103.5 m    148 s  err 6.4 cm  crash 0.00
+Balance state of charge          aged      wind 0.0:   68.3 m     98 s  err 2.5 cm  crash 0.00
+Balance state of charge          aged      wind 4.0:   60.6 m     87 s  err 6.4 cm  crash 0.00
+Balance state of charge          aged_soc  wind 0.0:   39.7 m     57 s  err 2.5 cm  crash 0.00
+Balance state of charge          aged_soc  wind 4.0:   34.2 m     49 s  err 6.4 cm  crash 0.00
+Balance loaded voltage           matched   wind 0.0:  145.4 m    208 s  err 2.5 cm  crash 0.00
+Balance loaded voltage           matched   wind 4.0:  142.4 m    204 s  err 6.4 cm  crash 0.00
+Balance loaded voltage           soc       wind 0.0:  104.7 m    150 s  err 2.5 cm  crash 0.00
+Balance loaded voltage           soc       wind 4.0:  102.3 m    147 s  err 6.4 cm  crash 0.00
+Balance loaded voltage           aged      wind 0.0:  102.7 m    147 s  err 2.5 cm  crash 0.00
+Balance loaded voltage           aged      wind 4.0:   97.9 m    141 s  err 6.5 cm  crash 0.00
+Balance loaded voltage           aged_soc  wind 0.0:   84.2 m    121 s  err 2.5 cm  crash 0.00
+Balance loaded voltage           aged_soc  wind 4.0:   78.0 m    112 s  err 6.4 cm  crash 0.00
+Voltage + path-speed rule        matched   wind 0.0:  187.1 m    195 s  err 3.2 cm  crash 0.00
+Voltage + path-speed rule        matched   wind 4.0:  184.3 m    192 s  err 6.7 cm  crash 0.00
+Voltage + path-speed rule        soc       wind 0.0:  139.8 m    146 s  err 3.2 cm  crash 0.00
+Voltage + path-speed rule        soc       wind 4.0:  138.7 m    145 s  err 6.7 cm  crash 0.00
+Voltage + path-speed rule        aged      wind 0.0:  132.4 m    138 s  err 3.2 cm  crash 0.00
+Voltage + path-speed rule        aged      wind 4.0:  128.7 m    134 s  err 6.7 cm  crash 0.00
+Voltage + path-speed rule        aged_soc  wind 0.0:  102.7 m    108 s  err 3.2 cm  crash 0.00
+Voltage + path-speed rule        aged_soc  wind 4.0:   93.4 m     98 s  err 6.7 cm  crash 0.00
+sweeps done: Voltage + path-speed rule
+sweeps done: Equal share
+sweeps done: Balance loaded voltage
+# Simulated comparison of load managers
+
+All numbers are **simulated** (MuJoCo). Payload 30 g, 8 flights per scenario, same scenarios and seeds for every manager.
+Assumed parameters (pack resistance, thrust vs voltage, power curve, marker-pack mass, wind-wall geometry) are listed in config/default.yaml.
+
+## Distance carried per charge (m), wind wall 0 m/s
+
+| Manager | Matched packs (both new, full) | One pack starts at 70 % | One aged pack | Aged pack full, healthy pack at 75 % |
+|---|---|---|---|---|
+| Equal share | 146 | 91 | 68 | 68 |
+| Balance state of charge | 146 | 107 | 68 | 40 |
+| Balance loaded voltage | 145 | 105 | 103 | 84 |
+| Voltage + path-speed rule | 187 | 140 | 132 | 103 |
+
+## Distance carried per charge (m), wind wall 4 m/s
+
+| Manager | Matched packs (both new, full) | One pack starts at 70 % | One aged pack | Aged pack full, healthy pack at 75 % |
+|---|---|---|---|---|
+| Equal share | 143 | 88 | 61 | 61 |
+| Balance state of charge | 143 | 103 | 61 | 34 |
+| Balance loaded voltage | 142 | 102 | 98 | 78 |
+| Voltage + path-speed rule | 184 | 139 | 129 | 93 |
+
+## Flight time (s) / mean payload error (cm) / flights ended by the thrust limit, no wind
+
+| Manager | Matched packs (both new, full) | One pack starts at 70 % | One aged pack | Aged pack full, healthy pack at 75 % |
+|---|---|---|---|---|
+| Equal share | 209 / 2.5 / 0 % | 130 / 2.5 / 0 % | 98 / 2.5 / 0 % | 98 / 2.5 / 0 % |
+| Balance state of charge | 209 / 2.5 / 0 % | 153 / 2.5 / 0 % | 98 / 2.5 / 0 % | 57 / 2.5 / 100 % |
+| Balance loaded voltage | 208 / 2.5 / 25 % | 150 / 2.5 / 0 % | 147 / 2.5 / 0 % | 121 / 2.5 / 12 % |
+| Voltage + path-speed rule | 195 / 3.2 / 100 % | 146 / 3.2 / 50 % | 138 / 3.2 / 50 % | 108 / 3.2 / 100 % |
+
+## Held-out training distribution (32 paired flights; score = metres minus tracking penalty)
+
+| Manager | Score | Distance (m) | Crash rate | Difference vs best rule (Voltage + path-speed rule), 95 % interval |
+|---|---|---|---|---|
+| Equal share | 36.1 | 37.1 | 0.0 % | -22.08 [-28.86, -15.55] |
+| Balance state of charge | 36.2 | 37.2 | 0.0 % | -22.05 [-28.51, -15.77] |
+| Balance loaded voltage | 46.9 | 48.4 | 0.0 % | -11.28 [-15.92, -6.90] |
+| Voltage + path-speed rule | 58.2 | 59.6 | 0.0 % | +0.00 [+0.00, +0.00] |
+
+## Verdict
+
+No trained policies found in results/policies/ - rules only. Train with scripts/train.py, then rerun this script.
+
+done in 1033 s -> results/eval.json, results/summary.md

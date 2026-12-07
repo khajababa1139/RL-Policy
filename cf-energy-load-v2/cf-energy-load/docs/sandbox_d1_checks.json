@@ -1,0 +1,74 @@
+{
+ "one_leg": {
+  "delivered": 4,
+  "of": 4,
+  "leg_time_s": 8.11999999999999,
+  "set_down_error_cm": 1.0224471514678155,
+  "touchdown_speed": 0.2868857287280784,
+  "no_failure": true
+ },
+ "one_leg_wind4": {
+  "delivered": 4,
+  "of": 4,
+  "leg_time_s": 8.899999999999906,
+  "set_down_error_cm": 1.6504274073854224,
+  "touchdown_speed": 0.29410865077804443,
+  "no_failure": true
+ },
+ "share": {
+  "30/30": {
+   "expected": 0.5,
+   "measured": 0.4999201570166858,
+   "heights": [
+    0.934,
+    0.934
+   ],
+   "separation": 0.5000026427092257
+  },
+  "20/35": {
+   "expected": 0.6579798566743312,
+   "measured": 0.6581421185899013,
+   "heights": [
+    0.971,
+    0.911
+   ],
+   "separation": 0.45782978344620634
+  },
+  "20/45": {
+   "expected": 0.7331538290774994,
+   "measured": 0.7326407365257378,
+   "heights": [
+    0.971,
+    0.855
+   ],
+   "separation": 0.5246170417250245
+  },
+  "40/20": {
+   "expected": 0.3025345781826507,
+   "measured": 0.30245111867458596,
+   "heights": [
+    0.884,
+    0.971
+   ],
+   "separation": 0.49236568354241955
+  }
+ },
+ "belief": {
+  "2s": {
+   "soc_abs_err": 0.0288,
+   "r_abs_err_ohm": 0.0084
+  },
+  "10s": {
+   "soc_abs_err": 0.0302,
+   "r_abs_err_ohm": 0.008
+  },
+  "20s": {
+   "soc_abs_err": 0.0211,
+   "r_abs_err_ohm": 0.0078
+  },
+  "40s": {
+   "soc_abs_err": 0.0183,
+   "r_abs_err_ohm": 0.0076
+  }
+ }
+}

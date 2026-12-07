@@ -1,0 +1,95 @@
+<mujoco model="cf21bl_delivery">
+  <compiler angle="radian"/>
+  <option timestep="0.004" integrator="Euler" gravity="0 0 -9.81">
+    
+  </option>
+  <visual><global offwidth="1280" offheight="720"/><map znear="0.01"/></visual>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .85 .85" rgb2=".75 .75 .75" width="256" height="256"/>
+    <material name="grid" texture="grid" texrepeat="8 6"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" diffuse=".9 .9 .9"/>
+    <geom name="floor" type="plane" size="2.0 1.5 0.01" material="grid" contype="1" conaffinity="1"/>
+    <geom name="jet" type="box" pos="0 0 1.0" size="0.4 1.5 1.0" rgba="0.3 0.6 1 0.06" contype="0" conaffinity="0"/>
+    <body name="cf0" pos="0.25000 0.00000 0.47000">
+      <freejoint name="cf0_free"/>
+      <inertial pos="0 0 0" mass="0.037" diaginertia="3.3e-05 3.6e-05 5.9e-05"/>
+      <geom type="box" size="0.02 0.012 0.006" rgba="0.1 0.1 0.1 1" contype="0" conaffinity="0"/>
+      <site name="cf0_hook" pos="0 0 -0.012" size="0.003"/>
+      <site name="cf0_m1" pos="0.03535 -0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="0.03535 -0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 0.03535 -0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <site name="cf0_m2" pos="-0.03535 -0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="-0.03535 -0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 -0.03535 -0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <site name="cf0_m3" pos="-0.03535 0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="-0.03535 0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 -0.03535 0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <site name="cf0_m4" pos="0.03535 0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="0.03535 0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 0.03535 0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <body name="cf0_marker" pos="0 0 0.015">
+        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-06 1.6e-06 2.2e-06"/>
+        <geom type="box" size="0.015 0.010 0.004" rgba="0.2 0.4 0.9 1" contype="0" conaffinity="0"/>
+        <geom type="sphere" pos="0 0 0.008" size="0.004" rgba="0.3 0.6 1 1" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+    <body name="cf1" pos="-0.25000 0.00000 0.47000">
+      <freejoint name="cf1_free"/>
+      <inertial pos="0 0 0" mass="0.037" diaginertia="3.3e-05 3.6e-05 5.9e-05"/>
+      <geom type="box" size="0.02 0.012 0.006" rgba="0.5 0.1 0.1 1" contype="0" conaffinity="0"/>
+      <site name="cf1_hook" pos="0 0 -0.012" size="0.003"/>
+      <site name="cf1_m1" pos="0.03535 -0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="0.03535 -0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 0.03535 -0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <site name="cf1_m2" pos="-0.03535 -0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="-0.03535 -0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 -0.03535 -0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <site name="cf1_m3" pos="-0.03535 0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="-0.03535 0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 -0.03535 0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <site name="cf1_m4" pos="0.03535 0.03535 0" size="0.002"/>
+      <geom type="cylinder" pos="0.03535 0.03535 0.004" size="0.0275 0.001" rgba="0.6 0.6 0.6 0.4" contype="0" conaffinity="0"/>
+      <geom type="capsule" fromto="0 0 0 0.03535 0.03535 0" size="0.002" rgba="0.15 0.15 0.15 1" contype="0" conaffinity="0"/>
+      <body name="cf1_marker" pos="0 0 0.015">
+        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-06 1.6e-06 2.2e-06"/>
+        <geom type="box" size="0.015 0.010 0.004" rgba="0.2 0.4 0.9 1" contype="0" conaffinity="0"/>
+        <geom type="sphere" pos="0 0 0.008" size="0.004" rgba="0.3 0.6 1 1" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+    <body name="payload" pos="0 0 0.03">
+      <freejoint name="payload_free"/>
+      <inertial pos="0 0 0" mass="0.03" diaginertia="1.0799999999999998e-05 1.0799999999999998e-05 1.0799999999999998e-05"/>
+      <geom name="payload" type="sphere" size="0.03" rgba="0.95 0.6 0.1 1" contype="1" conaffinity="1" condim="6" friction="0.9 0.02 0.02"/>
+      <site name="payload_hook" pos="0 0 0" size="0.003"/>
+    </body>
+    <body name="goal" mocap="true" pos="0 0 0.002">
+      <geom type="cylinder" size="0.10 0.001" rgba="0.1 0.7 0.2 0.5" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+  <tendon>
+    <spatial name="cable0" limited="true" range="0 0.5" width="0.0015" rgba="0.1 0.1 0.1 1"
+             solreflimit="0.01 1.0" solimplimit="0.95 0.99 0.001">
+      <site site="cf0_hook"/><site site="payload_hook"/>
+    </spatial>
+    <spatial name="cable1" limited="true" range="0 0.5" width="0.0015" rgba="0.1 0.1 0.1 1"
+             solreflimit="0.01 1.0" solimplimit="0.95 0.99 0.001">
+      <site site="cf1_hook"/><site site="payload_hook"/>
+    </spatial>
+  </tendon>
+  <actuator>
+    <motor name="cf0_m1" site="cf0_m1" gear="0 0 1 0 0 -0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+    <motor name="cf0_m2" site="cf0_m2" gear="0 0 1 0 0 0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+    <motor name="cf0_m3" site="cf0_m3" gear="0 0 1 0 0 -0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+    <motor name="cf0_m4" site="cf0_m4" gear="0 0 1 0 0 0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+    <motor name="cf1_m1" site="cf1_m1" gear="0 0 1 0 0 -0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+    <motor name="cf1_m2" site="cf1_m2" gear="0 0 1 0 0 0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+    <motor name="cf1_m3" site="cf1_m3" gear="0 0 1 0 0 -0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+    <motor name="cf1_m4" site="cf1_m4" gear="0 0 1 0 0 0.003" ctrlrange="0 0.2943" ctrllimited="true"/>
+  </actuator>
+  <sensor>
+    <tendonlimitfrc name="tension0" tendon="cable0"/>
+    <tendonlimitfrc name="tension1" tendon="cable1"/>
+  </sensor>
+</mujoco>

@@ -1,0 +1,108 @@
+# Energy-aware two-Crazyflie load carrying - every physical number lives here.
+# Values marked ASSUMED are not from the Bitcraze datasheet; replace them with measurements.
+
+drone:
+  mass_airframe: 0.037          # kg, take-off weight with propeller guards (datasheet Rev 3, sec. 8)
+  marker_mass: 0.010            # kg, ASSUMED: second 350 mAh pack + mocap LED + mount (dead mass, powers the LED only)
+  marker_height: 0.015          # m,  ASSUMED: marker pack centre above the board
+  marker_inertia: [1.0e-6, 1.6e-6, 2.2e-6]   # kg m^2, ASSUMED (small box)
+  inertia_airframe: [3.3e-5, 3.6e-5, 5.9e-5] # kg m^2, Graefe et al. 2026 Table II (their 44 g vehicle with guards)
+  rotor_xy: 0.03535             # m, rotors at (+-, +-) -> 100 mm motor-to-motor diagonal (datasheet)
+  hook_z: -0.012                # m, ASSUMED cable hook below the board centre
+  f_motor_max: 0.2943           # N, "up to 30 grams thrust each" (datasheet sec. 5)
+  v_ref: 3.9                    # V, ASSUMED: full thrust available at/above this loaded voltage
+  tau_motor: 0.05               # s, rotor-speed time constant (Graefe et al. Table II)
+  k_torque: 0.003               # m, reaction torque / thrust near hover (from Graefe et al. Eq. 9-10)
+  drag: [0.008, 0.003]          # ASSUMED: F = -(c1 + c2 |v|) v   [N s/m, N s^2/m^2]
+  tilt_max_deg: 35.0
+
+power:                          # ASSUMED, fitted to ~5 g/W and the 10 min datasheet flight time
+  p0: 0.5                       # W, electronics
+  k_motor: 67.2                 # W / N^1.5 per motor  ->  P = p0 + sum_i k f_i^1.5
+
+battery:                        # flight pack only (one stock 350 mAh pack per drone)
+  capacity_ah: 0.350            # datasheet
+  r0: 0.11                      # ohm, ASSUMED new pack incl. connector and wiring
+  r0_aged: 0.15                 # ohm, ASSUMED
+  capacity_aged_ah: 0.310       # ASSUMED
+  r_low_gain: 0.8               # R(z) = r0 (1 + gain exp(-z / scale))   ASSUMED
+  r_low_scale: 0.10
+  v_cut: 3.0                    # V, land when the 1 s filtered loaded voltage drops below this
+  tau_v: 1.0                    # s
+  soc_min: 0.03
+  ocv_soc: [0.0, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.0]
+  ocv_v:   [3.30, 3.60, 3.68, 3.73, 3.77, 3.80, 3.84, 3.87, 3.92, 3.98, 4.08, 4.20]   # ASSUMED 1S LiPo shape
+
+payload:
+  mass: 0.030                   # kg nominal: 40 g leaves under 15 % thrust margin at half charge (results/p2_pair.json)
+  radius: 0.03                  # m (sphere, cables attach at its centre -> behaves as a point mass)
+  drag: [0.002, 0.004]          # ASSUMED
+
+cable:
+  length: 0.50                  # m
+  solref: [0.01, 1.0]           # MuJoCo tendon-limit softness
+  solimp: [0.95, 0.99, 0.001]
+
+arena: {x: 2.0, y: 1.5, z: 2.0} # half-extents in x, y; height in z (4 x 3 x 2 m mocap volume)
+
+path:                           # payload reference: x = A sin(th), y = B sin(2 th), z = const
+  A: 1.3
+  B: 0.5
+  z: 0.85
+  d_sep: 0.50                   # horizontal drone separation, formation axis along world x
+
+wind:                           # ASSUMED wind-wall geometry: jet blowing +y across |x| < half_width
+  half_width: 0.5
+  edge: 0.12
+  turb_tau: 0.25
+
+sim:
+  dt: 0.004                     # physics + attitude loop (250 Hz; 0.002 gives the same results at twice the cost)
+  outer_div: 2                  # position / formation loop every 2 steps (125 Hz)
+  mgr_div: 25                   # manager every 25 steps (10 Hz)
+  t_max: 300.0
+
+control:
+  w_att: [20.0, 20.0, 8.0]      # attitude loop natural frequency per axis, rad/s
+  z_att: [0.9, 0.9, 1.0]
+  acc_fb: 2.0                   # angular-acceleration feedback ratio (rate-loop D term)
+  acc_fb_tau: 0.0053            # s (30 Hz filter)
+  w_pos: 6.0                    # position loop, rad/s
+  z_pos: 0.9
+  ki: 0.5
+  int_max: 0.20                 # N
+  k_sw: 0.2                     # s, swing damping
+  ki_L: 0.5                     # 1/s, payload-error integral
+  iL_max: 0.15                  # m
+  tau_u: 0.05                   # s, cable-direction filter
+
+manager:
+  s_min: 0.2
+  s_max: 0.8
+  v_min: 0.3
+  v_max: 1.6
+  s_rate: 0.4                   # 1/s
+  a_max: 0.5                    # m/s^2
+
+supervisor:
+  hr_min: 0.02                  # N, land when filtered thrust headroom is below this
+  tau_hr: 0.5
+  z_min: 0.30
+  payload_z_min: 0.15
+  sep_min: 0.18
+  err_max: 0.50
+
+reward:
+  err_free: 0.06                # m
+  err_scale: 0.10
+  err_weight: 0.4
+  crash: 20.0
+
+scenarios:                      # training / tuning distribution
+  soc0: [0.40, 1.0]
+  r0: [0.09, 0.17]
+  capacity_ah: [0.28, 0.36]
+  payload: [0.020, 0.040]       # kg; 50-60 g cannot be carried on one 350 mAh pack in this model (see README)
+  p_no_wind: 0.35
+  wind: [1.0, 4.5]
+  turb: [0.08, 0.22]

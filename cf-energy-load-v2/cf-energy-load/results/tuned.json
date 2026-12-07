@@ -1,0 +1,25 @@
+{
+ "eq": {
+  "v0": 0.7
+ },
+ "soc": {
+  "K": 0.5,
+  "v0": 0.7
+ },
+ "volt": {
+  "K": 1.0,
+  "v0": 0.7
+ },
+ "volt_curv": {
+  "K": 1.0,
+  "v_hi": 1.1,
+  "a_lat": 2.0,
+  "lo": 1.0,
+  "knee": 0.4
+ },
+ "_info": {
+  "grid": "coarse",
+  "flights_per_candidate": 64,
+  "seed": 11
+ }
+}
