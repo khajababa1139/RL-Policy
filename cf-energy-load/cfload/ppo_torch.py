@@ -17,7 +17,7 @@ DEFAULTS = dict(n_envs=2048, horizon=128, iters=600, gamma=0.999, lam=0.95, clip
                 lr=3e-4, lr_end=3e-5, ent=0.001, ent_end=0.0, vf=1.0, max_grad=1.0, kl_stop=0.03,
                 arch="equiv", battery_obs="forecast", hidden=128, emb=64, log_std0=-1.0,
                 warm_start=0, warm_noise=0.1, critic_warmup=20, seed=0, nthread=None, save_every=10, keep_every=100,
-                device="auto", resume=False)
+                device="auto", resume=False, backend="cpu")
 ENDINGS = ("stopped", "safe_end", "fail_air", "crash", "timeout")
 
 
@@ -54,7 +54,18 @@ def scripted_from_file(path="results/delivery/scripted_tuned.json", key="voltage
     return Scripted(share="voltage", stop_margin=0.12)
 
 
-def warm_start(actor, env, dev, steps, noise, log=print, rounds=5, bc_epochs=6):
+def make_env(backend, n, seed=0, nthread=None, battery_obs="forecast", log=print):
+    """backend "cpu": MuJoCo on CPU threads.  "mjx": MuJoCo MJX, the whole simulation compiled for the GPU."""
+    if backend == "mjx":
+        from .mjx_env import MjxDeliveryEnv, on_gpu
+        if not on_gpu():
+            log("WARNING: JAX sees no GPU - the MJX simulation will run on the CPU and be very slow. Use --backend cpu or fix the JAX install.")
+        log(f"building the GPU simulation for {n} environments (the first steps compile, allow a few minutes) ...")
+        return MjxDeliveryEnv(n, seed=seed, battery_obs=battery_obs)
+    return DeliveryEnv(n, seed=seed, nthread=nthread, battery_obs=battery_obs)
+
+
+def warm_start(actor, env, dev, steps, noise, log=print, rounds=5, bc_epochs=6, keep=2048):
     """Start the actor as an imitation of the classical manager.
     Round 1: the classical manager flies (with action noise) and labels its own states.
     Later rounds: the network flies and the classical manager labels the states the network reaches (DAgger),
@@ -62,14 +73,15 @@ def warm_start(actor, env, dev, steps, noise, log=print, rounds=5, bc_epochs=6):
     pol = scripted_from_file(); rng = np.random.default_rng(123)
     per = max(steps // rounds, 1); Os, As = [], []
     opt = torch.optim.Adam([p for k, p in actor.named_parameters() if not k.startswith("log_std")], lr=1e-3)
-    env.reset_idx(np.arange(env.n)); env.m = env._measure(env.Vt, env.fm.sum(-1))
+    env.reset_all()
     o = env.obs()
     for rd in range(rounds):                                  # missions run on across rounds, so every mission phase is seen
-        O = np.empty((per, env.n, env.n_obs), np.float32); A = np.empty((per, env.n, env.n_act), np.float32)
+        kp = min(env.n, keep)                                 # all environments fly; the first `keep` are stored
+        O = np.empty((per, kp, env.n_obs), np.float32); A = np.empty((per, kp, env.n_act), np.float32)
         trips = 0
         for i in range(per):
             a = pol(o, env)                                   # label
-            O[i] = o; A[i] = a
+            O[i] = o[:kp]; A[i] = a[:kp]
             if rd == 0:
                 act = a + noise * (rng.random((env.n, 1)) < 0.5) * rng.standard_normal(a.shape)
             else:
@@ -92,15 +104,17 @@ def warm_start(actor, env, dev, steps, noise, log=print, rounds=5, bc_epochs=6):
                 loss = ((torch.tanh(mu) - torch.tanh(Aa[idx])) ** 2).mean() + 1e-3 * (mu ** 2).mean()
                 opt.zero_grad(); loss.backward(); opt.step(); tot += loss.item(); nb += 1
         log(f"warm start round {rd + 1}/{rounds}: imitation loss {tot / max(nb, 1):.4f}  ({N} samples)")
-    env.reset_idx(np.arange(env.n)); env.m = env._measure(env.Vt, env.fm.sum(-1))
+    env.reset_all()
 
 
 def train(out, log=print, **kw):
     cfg = {**DEFAULTS, **kw}
     os.makedirs(out, exist_ok=True)
     dev = pick_device(cfg["device"])
+    if cfg["nthread"]:                                        # several runs share the machine: keep PyTorch's CPU threads small
+        torch.set_num_threads(max(1, min(4, int(cfg["nthread"]) // 2)))
     torch.manual_seed(cfg["seed"]); np.random.seed(cfg["seed"])
-    env = DeliveryEnv(cfg["n_envs"], seed=cfg["seed"], nthread=cfg["nthread"], battery_obs=cfg["battery_obs"])
+    env = make_env(cfg["backend"], cfg["n_envs"], cfg["seed"], cfg["nthread"], cfg["battery_obs"], log)
     N, T = cfg["n_envs"], cfg["horizon"]
     actor = CapNet(cfg["arch"], cfg["hidden"], cfg["emb"], cfg["log_std0"]).to(dev)
     critic = Critic(env.n_priv).to(dev)
@@ -126,7 +140,7 @@ def train(out, log=print, **kw):
                     a = actor.dist(torch.as_tensor(o, dtype=torch.float32, device=dev)).sample().cpu().numpy()
                 buf.append(o); o, *_ = env.step(a)
             actor.update_norm(torch.as_tensor(np.stack(buf), dtype=torch.float32, device=dev))
-            env.reset_idx(np.arange(N)); env.m = env._measure(env.Vt, env.fm.sum(-1))
+            env.reset_all()
     f32 = lambda x: torch.as_tensor(x, dtype=torch.float32, device=dev)
     obs = f32(env.obs()); priv = f32(env.priv())
     critic.norm.update(torch.cat([obs, priv], -1))

@@ -1,0 +1,4 @@
+# GPU simulation (MuJoCo MJX). The JAX build must match the CUDA major version: cuda13 or cuda12.
+-r requirements-train.txt
+mujoco-mjx==3.17.0
+jax[cuda13]==0.12.1

@@ -49,8 +49,20 @@ voltage rule as good as RL at the slow decision level. This study is built so th
 
 ## 3. Simulation
 
-MuJoCo 3.17 on CPU threads (`mujoco.rollout`), 250 Hz physics, many environments in parallel. Model:
-`cfload/model.py: delivery_xml` → `models/delivery.xml` (two free-body drones, load sphere with floor contact, two
+MuJoCo 3.17, 250 Hz physics, many environments in parallel, in two interchangeable backends:
+
+| Backend | Physics | Everything around the physics | Used for |
+|---|---|---|---|
+| `cpu` | C MuJoCo on CPU threads (`mujoco.rollout`) | NumPy (`cfload/delivery.py`, `cfload/team.py`) | reference, evaluation, ground station, training without a GPU |
+| `mjx` | MuJoCo MJX, compiled by JAX for the GPU | JAX port of the same code (`cfload/mjx_env.py`); one policy step of all environments is one compiled GPU call | training on the GPU |
+
+The two were compared on identical missions with identical actions and no sensor noise (`tests/test_mjx.py`): over 40 s
+of flight with three to four deliveries each, positions agree within 2.5 mm, voltages within 2 mV, delivery counts and
+mission endings are identical. Policies trained on `mjx` are evaluated on `cpu`, so every reported result also crosses
+from one simulator to the other. The networks train in PyTorch on the same GPU; observations cross from JAX to PyTorch
+through host memory once per policy step. On `mjx` the payload mass takes one of 16 levels across the same range.
+
+Model: `cfload/model.py: delivery_xml` → `models/delivery.xml` (two free-body drones, load sphere with floor contact, two
 cables as length-limited tendons, a marker for the goal).
 
 | Rate | What | File |
@@ -199,11 +211,11 @@ Learning pipeline (tiny runs: 96 to 128 environments, under 1 M steps; one HPC r
 Simulation speed here: 4,300 policy steps/s (87,000 physics steps/s) with 256 environments on 2 cores.
 `scripts/bench_delivery.py` prints the figure and the hours per run for any machine.
 
-Tests: 19 pass (`tests/`), including: symmetry of the network, NumPy policy = PyTorch policy, ground-station core
+Tests: 21 pass (`tests/`), including: the GPU environment reproduces the reference environment, symmetry of the network, NumPy policy = PyTorch policy, ground-station core
 produces exactly the simulator's set-points from the same measurements, battery-blind observation contains no
 battery number, training runs and resumes.
 
-**Not verified:** any run on a GPU; training at the intended scale; the tuning script at full size; whether a learned
+**Not verified:** any run on a GPU (the MJX backend included: tested for correctness on a CPU only); training at the intended scale; the tuning script at full size; whether a learned
 policy beats the tuned classical manager; anything on hardware.
 
 ## 8. Hardware path
@@ -216,16 +228,16 @@ Before flying: fit the battery and thrust model to logged flights and retrain; m
 ## 9. Differences from earlier project documents
 
 - `GAP_methodology_energy_aware_vs_CrazyMARL.md` proposed MJX on the GPU and motor-level or thrust/rate actions.
-  This build uses CPU MuJoCo (tested here; MJX could not be) and a set-point-level policy on the ground PC. Reason:
-  deployable this month with stock firmware, and the battery decisions are slow. Cost: the policy cannot use
-  motor-level tricks, and a motor-level battery-aware policy remains unexplored.
+  MJX is now built (`mjx` backend). The policy still acts at set-point level on the ground PC. Reason: deployable this
+  month with stock firmware, and the battery decisions are slow. Cost: the policy cannot use motor-level tricks, and a
+  motor-level battery-aware policy remains unexplored.
 - `STUDY_PLAN_energy_aware_path_planning.md` (obstacles, route planning) is superseded: the pit is empty.
 - The v1 figure-eight study (`cfload/env.py`, `scripts/p*.py`, `run_all.sh`) is unchanged and still runs.
 
 ## 10. Run it
 
 ```bash
-./hpc_setup.sh                     # venv, MuJoCo, PyTorch, tests, speed estimate
+./hpc_setup.sh                     # venv, MuJoCo + MJX, PyTorch, JAX (CUDA 13; CUDA=12 for CUDA 12), tests, backend benchmark
 ./run_delivery.sh                  # checks → tune classical → 6 training runs → evaluation → figures (resumable)
 python scripts/view_delivery.py --policy classical --kind aged --wind 3      # watch (needs a display)
 python deploy/sim_in_the_loop.py runs/full/best_policy.npz --kind aged       # fly through the ground-station code
@@ -233,16 +245,24 @@ python deploy/sim_in_the_loop.py runs/full/best_policy.npz --kind aged       # f
 
 Send back: `results/delivery/summary.md`, `results/delivery/*.png`, `runs/*/log.csv`.
 
+Machine use. `scripts/bench_backends.py` (run by `hpc_setup.sh`) measures both backends and writes the choice to
+`results/delivery/backend.json`. On the GPU backend the six runs train one after another, each with the whole GPU, and
+the benchmark picks the largest batch (4,096 to 32,768 environments) that keeps a run within 3 hours; tuning and
+evaluation use all CPU threads. On the CPU backend one run keeps only about a quarter of 20 threads busy (26 % of a
+step is single-threaded Python), so three runs train side by side. **The GPU backend has only been run on a CPU here
+(JAX without a GPU): its correctness is tested, its speed on a GPU is not measured.**
+
 ## 11. File map
 
 | File | Content |
 |---|---|
 | `config/delivery.yaml` | every number of the delivery study (merged over `config/default.yaml`) |
-| `cfload/delivery.py` | environment, scenarios, reward, mission endings, `rollout_delivery` |
+| `cfload/delivery.py` | reference environment (CPU), scenarios, reward, mission endings, `rollout_delivery` |
+| `cfload/mjx_env.py` | the same environment for the GPU (MJX + JAX) |
 | `cfload/team.py` | belief filter, forecast, observation, action decoder (shared with the ground PC) |
 | `cfload/scripted.py` | classical managers through the same action interface |
 | `cfload/capnet.py` | network, critic, NumPy policy |
 | `cfload/ppo_torch.py` | PPO, warm start, checkpoints, export |
-| `scripts/d1_checks.py`, `tune_scripted.py`, `train_capnet.py`, `eval_delivery.py`, `plots_delivery.py`, `bench_delivery.py`, `view_delivery.py`, `export_policy.py` | as named |
+| `scripts/d1_checks.py`, `tune_scripted.py`, `train_capnet.py`, `eval_delivery.py`, `plots_delivery.py`, `bench_backends.py`, `bench_delivery.py`, `view_delivery.py`, `export_policy.py` | as named |
 | `deploy/` | ground-station core, sim-in-the-loop check, hardware skeleton and notes |
-| `tests/test_delivery.py` | 9 tests for this study |
+| `tests/test_delivery.py`, `tests/test_mjx.py` | 11 tests for this study |

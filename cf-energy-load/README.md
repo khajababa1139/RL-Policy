@@ -14,14 +14,17 @@ drive the size of every result and should be replaced with measurements.
 ## v2 quick start (training machine)
 
 ```bash
-./hpc_setup.sh        # venv, MuJoCo 3.17, PyTorch, 19 tests, prints simulation speed and hours per training run
+./hpc_setup.sh        # venv, MuJoCo + MJX, PyTorch, JAX for CUDA 13 (CUDA=12 ./hpc_setup.sh for CUDA 12), 21 tests,
+                      # then measures CPU and GPU simulation speed and chooses the backend
 tmux new -s train     # the next command runs for many hours
 ./run_delivery.sh     # checks → tune classical managers → train 6 policies → evaluate → figures
 ```
 
-`run_delivery.sh` can be stopped and started again; it resumes. Per-update log lines show reward, deliveries and failures
-per minute of simulated flight. When it finishes, send back `results/delivery/summary.md`, `results/delivery/*.png`
-and `runs/*/log.csv`.
+The simulation has two backends that fly the same flights (tested): C MuJoCo on CPU threads, and MuJoCo MJX on the GPU.
+`scripts/bench_backends.py` picks the faster one for the machine; `python scripts/bench_backends.py --force mjx` insists
+on the GPU. `run_delivery.sh` can be stopped and started again; it resumes. Per-update log lines show reward, deliveries
+and failures per minute of simulated flight. When it finishes, send back `results/delivery/summary.md`,
+`results/delivery/*.png`, `runs/*/log.csv` and `results/delivery/backend.json`.
 
 | Command | What it does |
 |---|---|
@@ -33,7 +36,8 @@ and `runs/*/log.csv`.
 | `python deploy/sim_in_the_loop.py runs/full/best_policy.npz --kind aged` | fly a policy through the ground-station code |
 
 State on 2026-12-07: simulation, classical managers, network, trainer, export and the ground-station core are built and
-tested (19 tests); **no policy has been trained at scale and nothing has been run on a GPU or on hardware.**
+tested (21 tests); **no policy has been trained at scale and nothing has been run on a GPU or on hardware** (the GPU
+backend is tested for correctness on a CPU; its speed is unmeasured).
 
 ---
 

@@ -180,6 +180,9 @@ class DeliveryEnv:
         self.t[idx] = 0; self.sat_time[idx] = 0; self.vmin[idx] = V.min(1); self.ret[idx] = 0; self.t_air[idx] = 0
         self.phi[idx] = -np.linalg.norm(A - self.goal[idx], axis=1)
 
+    def reset_all(self):
+        self.reset_idx(np.arange(self.n)); self.m = self._measure(self.Vt, self.fm.sum(-1))
+
     # ------------------------------------------------------------------ 125 Hz: decoder + position controller
     def _outer(self):
         c = self.c; dt = self.dt_o; nz = c["noise"]; lw = c["lowlevel"]; sc = self.sc; n = self.n
